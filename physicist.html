@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фізика 7 клас — Інтерактивний урок №1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  MathJax = { tex: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['\\[','\\]'],['$$','$$']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
+<style>
+  body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; }
+  .glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); }
+  .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .gradient-bg-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+  .gradient-bg-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+  .gradient-bg-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+  .section { display: none; animation: fadeIn 0.5s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from {opacity:0; transform: translateY(10px);} to {opacity:1; transform: translateY(0);} }
+  @keyframes pop { 0% {transform:scale(1);} 50% {transform:scale(1.1);} 100% {transform:scale(1);} }
+  .pop { animation: pop 0.3s; }
+  .ruler-tick { background: #1e293b; }
+  .option-btn { transition: all 0.2s; }
+  .option-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+  .option-btn.correct { background: #10b981 !important; color: white; }
+  .option-btn.wrong { background: #ef4444 !important; color: white; }
+  .chip { cursor: pointer; user-select: none; transition: all 0.2s; }
+  .chip:hover { transform: scale(1.05); }
+  .chip.used { opacity: 0.3; pointer-events: none; }
+  .drop-zone { min-height: 44px; transition: all 0.2s; }
+  .drop-zone.filled { background: #dbeafe; border-color: #3b82f6; }
+  .progress-ring { transform: rotate(-90deg); }
+  .task-card { transition: all 0.3s; }
+  .task-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+  .nav-btn { transition: all 0.2s; }
+  .nav-btn:hover { transform: translateX(4px); }
+  .nav-btn.completed { background: #10b981; color: white; }
+  .nav-btn.current { background: #3b82f6; color: white; box-shadow: 0 0 0 4px rgba(59,130,246,0.3); }
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  .flower-anim { animation: sway 3s ease-in-out infinite; transform-origin: bottom center; }
+  @keyframes sway { 0%,100% {transform: rotate(-3deg);} 50% {transform: rotate(3deg);} }
+  input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- HEADER -->
+<header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-2xl">🔬</div>
+      <div>
+        <h1 class="font-bold text-lg leading-tight">Фізика · 7 клас</h1>
+        <p class="text-xs opacity-90">Заняття №1 · Фізичні величини та механічний рух</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="text-right">
+        <div class="text-xs opacity-90">Прогрес уроку</div>
+        <div class="font-bold" id="progressText">0 / 11</div>
+      </div>
+      <div class="w-16 h-16 relative">
+        <svg class="progress-ring" width="64" height="64">
+          <circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,0.3)" stroke-width="5" fill="none"/>
+          <circle id="progressCircle" cx="32" cy="32" r="28" stroke="white" stroke-width="5" fill="none"
+            stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round" style="transition: stroke-dashoffset 0.5s"/>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center text-xs font-bold" id="progressPercent">0%</div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-white/10 h-1">
+    <div id="progressBar" class="h-full bg-white transition-all duration-500" style="width:0%"></div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-6">
+
+<!-- NAVIGATION -->
+<nav class="mb-6 glass rounded-2xl p-4 shadow-md">
+  <div class="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+    <button onclick="goTo(0)" data-nav="0" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">1. Мотивація</button>
+    <button onclick="goTo(1)" data-nav="1" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">2. Явища</button>
+    <button onclick="goTo(2)" data-nav="2" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">3. Детектив</button>
+    <button onclick="goTo(3)" data-nav="3" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">4. Ціна поділки</button>
+    <button onclick="goTo(4)" data-nav="4" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">5. Ланцюжки</button>
+    <button onclick="goTo(5)" data-nav="5" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">6. Одиниці</button>
+    <button onclick="goTo(6)" data-nav="6" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">7. Рух</button>
+    <button onclick="goTo(7)" data-nav="7" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">8. Експеримент</button>
+    <button onclick="goTo(8)" data-nav="8" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">9. Задачі</button>
+    <button onclick="goTo(9)" data-nav="9" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">10. Квиток</button>
+    <button onclick="goTo(10)" data-nav="10" class="nav-btn whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700">11. ДЗ + Звіт</button>
+  </div>
+</nav>
+
+<!-- ============ SECTION 1: МОТИВАЦІЯ ============ -->
+<section class="section active" data-section="0">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">ЕТАП 1</span>
+      <span class="text-sm text-gray-500">~5 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">🌸 Скільки фізики приховано в одній квітці?</h2>
+    <p class="text-gray-600 mb-6 leading-relaxed">Уяви: перед тобою звичайна жива квітка. Але чи така вона вже й звичайна? Насправді в ній відбуваються десятки фізичних явищ одночасно!</p>
+    
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="rounded-2xl overflow-hidden shadow-md">
+        <div class="gradient-bg-2 h-48 flex items-center justify-center text-8xl flower-anim">🌷</div>
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-md">
+        <div class="gradient-bg-3 h-48 flex items-center justify-center text-8xl">💧</div>
+      </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-6 mb-6">
+      <h3 class="font-bold text-lg mb-3 text-indigo-900">💭 Подумай і дай відповідь:</h3>
+      <div class="space-y-3" id="questions1">
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+          <p class="font-medium mb-2">Чому стебло квітки не падає?</p>
+          <textarea class="w-full p-2 border rounded-lg text-sm" rows="2" placeholder="Твоя відповідь..."></textarea>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+          <p class="font-medium mb-2">Як вода піднімається стеблом угору, долаючи силу тяжіння?</p>
+          <textarea class="w-full p-2 border rounded-lg text-sm" rows="2" placeholder="Твоя відповідь..."></textarea>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+          <p class="font-medium mb-2">Чому краплинки води на листках мають округлу форму?</p>
+          <textarea class="w-full p-2 border rounded-lg text-sm" rows="2" placeholder="Твоя відповідь..."></textarea>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+          <p class="font-medium mb-2">Чи можна виміряти швидкість росту рослини? Якими приладами?</p>
+          <textarea class="w-full p-2 border rounded-lg text-sm" rows="2" placeholder="Твоя відповідь..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <details class="bg-green-50 rounded-2xl p-5 mb-4">
+      <summary class="font-bold text-green-800 flex items-center gap-2">
+        <span>▶</span> Показати пояснення
+      </summary>
+      <div class="mt-4 text-sm text-gray-700 space-y-2">
+        <p>🌿 <b>Стебло тримає форму</b> завдяки пружності клітинних стінок та тургору (тиску води всередині клітин).</p>
+        <p>💧 <b>Вода піднімається</b> завдяки капілярним явищам, зчепленню молекул води та транспірації (випаровуванню з листків).</p>
+        <p>💦 <b>Краплинки округлі</b> через поверхневий натяг — молекули води притягуються одна до одної.</p>
+        <p>📏 <b>Швидкість росту</b> можна виміряти лінійкою та секундоміром (або годинником).</p>
+      </div>
+    </details>
+
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-xl">
+      <p class="text-sm text-gray-700"><b>💡 Висновок:</b> фізика — це не лише формули та задачі. Фізичні явища відбуваються навколо нас і навіть усередині живих організмів.</p>
+    </div>
+  </div>
+  <div class="flex justify-end">
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 2: ТЕОРІЯ ЯВИЩ ============ -->
+<section class="section" data-section="1">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">ЕТАП 2 · ТЕОРІЯ</span>
+      <span class="text-sm text-gray-500">~5 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">📚 Що вивчає фізика?</h2>
+    <p class="text-gray-600 mb-6">Фізика — природнича наука, що вивчає найзагальніші закономірності явищ природи, властивості матерії та її рух.</p>
+
+    <div class="overflow-x-auto mb-6">
+      <table class="w-full bg-white rounded-2xl overflow-hidden shadow-md">
+        <thead class="gradient-bg-3 text-white">
+          <tr>
+            <th class="p-3 text-left">Поняття</th>
+            <th class="p-3 text-left">Визначення</th>
+            <th class="p-3 text-left">Приклад</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm">
+          <tr class="border-b"><td class="p-3 font-semibold">Фізичне тіло</td><td class="p-3">Об'єкт, що має форму й об'єм</td><td class="p-3 text-gray-600">Квітка, олівець</td></tr>
+          <tr class="border-b bg-gray-50"><td class="p-3 font-semibold">Речовина</td><td class="p-3">Те, з чого складаються тіла</td><td class="p-3 text-gray-600">Вода, скло</td></tr>
+          <tr class="border-b"><td class="p-3 font-semibold">Фізичне явище</td><td class="p-3">Зміна, що відбувається з тілами</td><td class="p-3 text-gray-600">Падіння краплі</td></tr>
+          <tr class="border-b bg-gray-50"><td class="p-3 font-semibold">Фізична величина</td><td class="p-3">Вимірювана характеристика</td><td class="p-3 text-gray-600">Маса, швидкість</td></tr>
+          <tr><td class="p-3 font-semibold">Вимірювальний прилад</td><td class="p-3">Засіб для вимірювання</td><td class="p-3 text-gray-600">Лінійка, термометр</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-6">
+      <h3 class="font-bold text-lg mb-4">🎯 Види фізичних явищ</h3>
+      <div class="grid md:grid-cols-2 gap-3">
+        <div class="bg-white rounded-xl p-4 shadow-sm"><span class="text-2xl mr-2">🔥</span><b>Теплові</b> — танення, кипіння, нагрівання</div>
+        <div class="bg-white rounded-xl p-4 shadow-sm"><span class="text-2xl mr-2">⚡</span><b>Електричні</b> — блискавка, струм</div>
+        <div class="bg-white rounded-xl p-4 shadow-sm"><span class="text-2xl mr-2">🧲</span><b>Магнітні</b> — компас, магніт</div>
+        <div class="bg-white rounded-xl p-4 shadow-sm"><span class="text-2xl mr-2">🔊</span><b>Звукові</b> — музика, гуркіт</div>
+        <div class="bg-white rounded-xl p-4 shadow-sm"><span class="text-2xl mr-2">💡</span><b>Світлові</b> веселка, блиск</div>
+        <div class="bg-white rounded-xl p-4 shadow-sm"><span class="text-2xl mr-2">🏃</span><b>Механічні</b> — падіння, рух</div>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 3: ФІЗИЧНИЙ ДЕТЕКТИВ ============ -->
+<section class="section" data-section="2">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-semibold">ЕТАП 3 · ВПРАВА</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-2">🔍 Фізичний детектив</h2>
+    <p class="text-gray-600 mb-6">Визнач, до якого виду фізичних явищ належать запропоновані ситуації.</p>
+
+    <div class="space-y-3" id="detectiveGame">
+      <!-- generated by JS -->
+    </div>
+
+    <div class="mt-6 bg-blue-50 rounded-2xl p-4">
+      <div class="flex items-center justify-between">
+        <span class="font-semibold">Результат:</span>
+        <span class="font-bold text-blue-700"><span id="detectiveScore">0</span> / 6</span>
+      </div>
+      <div class="w-full bg-blue-100 rounded-full h-2 mt-2">
+        <div id="detectiveBar" class="h-2 bg-blue-500 rounded-full transition-all" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 4: ЦІНА ПОДІЛКИ ============ -->
+<section class="section" data-section="3">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">ЕТАП 4 · ТРЕНАЖЕР</span>
+      <span class="text-sm text-gray-500">~10 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">📏 Ціна поділки</h2>
+
+    <div class="bg-gradient-to-br from-green-50 to-teal-50 rounded-2xl p-6 mb-6">
+      <h3 class="font-bold text-lg mb-2">📖 Теорія</h3>
+      <p class="text-sm mb-4"><b>Ціна поділки</b> — значення фізичної величини, що відповідає найменшій поділці шкали приладу.</p>
+      <div class="bg-white rounded-xl p-4 text-center mb-4">
+        <p class="text-lg">\( C = \dfrac{a - b}{n} \)</p>
+        <p class="text-xs text-gray-500 mt-2">a, b — сусідні підписані штрихи; n — кількість проміжків між ними</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 text-sm">
+        <p class="font-semibold mb-2">🧮 Приклад для лінійки:</p>
+        <p>Беремо штрихи 0 та 1 см. Різниця: 1 − 0 = 1 см. Проміжків: 10.</p>
+        <p class="mt-1">\( C = \frac{1}{10} = 0{,}1 \text{ см} = 1 \text{ мм} \)</p>
+      </div>
+    </div>
+
+    <h3 class="font-bold text-xl mb-4">🎮 Інтерактивний тренажер «Прочитай шкалу»</h3>
+    <div id="rulerTrainer" class="space-y-4">
+      <!-- generated by JS -->
+    </div>
+
+    <div class="mt-6 bg-blue-50 rounded-2xl p-4">
+      <div class="flex items-center justify-between">
+        <span class="font-semibold">Пройдено завдань:</span>
+        <span class="font-bold text-blue-700"><span id="rulerScore">0</span> / 4</span>
+      </div>
+    </div>
+
+    <div class="mt-6 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-xl">
+      <h3 class="font-bold mb-2">🧪 Практична робота «Фізичний паспорт квітки»</h3>
+      <p class="text-sm text-gray-700 mb-3">Виміряй удома та запиши результати:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full bg-white rounded-xl overflow-hidden text-sm">
+          <thead class="bg-yellow-100"><tr><th class="p-2 text-left">Що вимірюємо</th><th class="p-2 text-left">Прилад</th><th class="p-2 text-left">Ціна поділки</th><th class="p-2 text-left">Результат</th></tr></thead>
+          <tbody>
+            <tr class="border-b"><td class="p-2">Довжина стебла</td><td class="p-2">Лінійка</td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td></tr>
+            <tr class="border-b"><td class="p-2">Діаметр квітки</td><td class="p-2">Лінійка</td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td></tr>
+            <tr class="border-b"><td class="p-2">Об'єм води</td><td class="p-2">Мензурка</td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td></tr>
+            <tr><td class="p-2">Температура води</td><td class="p-2">Термометр</td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td><td class="p-2"><input type="text" class="border rounded px-2 py-1 w-20" placeholder="..."></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 5: ЛОГІЧНІ ЛАНЦЮЖКИ ============ -->
+<section class="section" data-section="4">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold">ЕТАП 5</span>
+      <span class="text-sm text-gray-500">~5 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-6">🔗 Логічні ланцюжки</h2>
+
+    <!-- Task 1 -->
+    <div class="bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl p-6 mb-6">
+      <h3 class="font-bold text-lg mb-4">Завдання №1. Віднови пропущені ланки</h3>
+      <div class="space-y-3" id="chainTask1">
+        <!-- generated -->
+      </div>
+      <button onclick="checkChains()" class="mt-4 bg-orange-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-orange-600">Перевірити відповіді</button>
+      <div id="chainResult" class="mt-3 text-sm"></div>
+    </div>
+
+    <!-- Task 2 -->
+    <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 mb-6">
+      <h3 class="font-bold text-lg mb-2">Завдання №2. Етапи наукового дослідження</h3>
+      <p class="text-sm text-gray-600 mb-4">Натискай на етапи в правильній послідовності.</p>
+      <div id="chainTask2Drop" class="flex flex-wrap gap-2 mb-4 min-h-[50px] p-3 bg-white rounded-xl border-2 border-dashed border-purple-300"></div>
+      <div id="chainTask2Pool" class="flex flex-wrap gap-2 mb-4"></div>
+      <div class="flex gap-2">
+        <button onclick="resetChain2()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300">Почати спочатку</button>
+        <button onclick="checkChain2()" class="bg-purple-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-600">Перевірити</button>
+      </div>
+      <div id="chain2Result" class="mt-3 text-sm"></div>
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 6: ОДИНИЦІ ============ -->
+<section class="section" data-section="5">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 text-xs font-semibold">ЕТАП 6</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">🔢 Перетворення одиниць</h2>
+
+    <div class="bg-cyan-50 rounded-2xl p-6 mb-6">
+      <h3 class="font-bold mb-3">📐 Пам'ятай:</h3>
+      <div class="grid md:grid-cols-2 gap-2 text-sm">
+        <div>• 1 км = 1000 м</div>
+        <div>• 1 м = 100 см = 1000 мм</div>
+        <div>• 1 год = 3600 с</div>
+        <div>• 1 хв = 60 с</div>
+        <div>• 1 л = 1000 мл</div>
+        <div>• км/год → м/с: ділимо на 3,6</div>
+        <div>• м/с → км/год: множимо на 3,6</div>
+      </div>
+    </div>
+
+    <h3 class="font-bold text-xl mb-4">🎯 Тренажер</h3>
+    <div class="space-y-3" id="unitsTrainer">
+      <!-- generated -->
+    </div>
+    <div class="mt-6 bg-blue-50 rounded-2xl p-4">
+      <div class="flex items-center justify-between">
+        <span class="font-semibold">Правильних відповідей:</span>
+        <span class="font-bold text-blue-700"><span id="unitsScore">0</span> / 7</span>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 7: МЕХАНІЧНИЙ РУХ ============ -->
+<section class="section" data-section="6">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold">ЕТАП 7 · ТЕОРІЯ</span>
+      <span class="text-sm text-gray-500">~7 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">🏃 Механічний рух. Швидкість</h2>
+
+    <div class="bg-gradient-to-br from-red-50 to-orange-50 rounded-2xl p-6 mb-6">
+      <p class="italic text-gray-700 mb-4">«Як визначити, хто рухається швидше: бджола, велосипедист чи автомобіль?»</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-5 shadow-md">
+        <div class="text-3xl mb-2">🚶</div>
+        <h4 class="font-bold mb-2">Механічний рух</h4>
+        <p class="text-sm text-gray-700">Зміна положення тіла в просторі відносно інших тіл із часом.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-md">
+        <div class="text-3xl mb-2">🎯</div>
+        <h4 class="font-bold mb-2">Тіло відліку</h4>
+        <p class="text-sm text-gray-700">Тіло, відносно якого розглядають рух.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-md">
+        <div class="text-3xl mb-2">🛤️</div>
+        <h4 class="font-bold mb-2">Траєкторія</h4>
+        <p class="text-sm text-gray-700">Лінія, вздовж якої рухається тіло.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-md">
+        <div class="text-3xl mb-2">📍</div>
+        <h4 class="font-bold mb-2">Шлях (l)</h4>
+        <p class="text-sm text-gray-700">Довжина траєкторії.</p>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="gradient-bg-4 rounded-2xl p-5 text-white">
+        <h4 class="font-bold mb-2">✅ Рівномірний рух</h4>
+        <p class="text-sm">Швидкість стала. Тіло за будь-які рівні проміжки часу долає однаковий шлях.</p>
+      </div>
+      <div class="gradient-bg-2 rounded-2xl p-5 text-white">
+        <h4 class="font-bold mb-2">⚡ Нерівномірний рух</h4>
+        <p class="text-sm">Швидкість змінюється з часом.</p>
+      </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl p-6 mb-6">
+      <h3 class="font-bold text-xl mb-4">📝 Формули, які треба запам'ятати</h3>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="bg-white/20 rounded-xl p-4 text-center backdrop-blur">
+          <p class="text-2xl font-bold mb-1">\( v = \dfrac{l}{t} \)</p>
+          <p class="text-sm">Швидкість</p>
+        </div>
+        <div class="bg-white/20 rounded-xl p-4 text-center backdrop-blur">
+          <p class="text-2xl font-bold mb-1">\( l = v \cdot t \)</p>
+          <p class="text-sm">Шлях</p>
+        </div>
+        <div class="bg-white/20 rounded-xl p-4 text-center backdrop-blur">
+          <p class="text-2xl font-bold mb-1">\( t = \dfrac{l}{v} \)</p>
+          <p class="text-sm">Час</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-xl">
+      <h4 class="font-bold mb-2">🔄 Перетворення одиниць швидкості</h4>
+      <p class="text-sm mb-1">36 км/год = 36 : 3,6 = <b>10 м/с</b></p>
+      <p class="text-sm">5 м/с = 5 · 3,6 = <b>18 км/год</b></p>
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 8: ЕКСПЕРИМЕНТ ============ -->
+<section class="section" data-section="7">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-700 text-xs font-semibold">ЕТАП 8 · ЕКСПЕРИМЕНТ</span>
+      <span class="text-sm text-gray-500">~5 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">🚗 Вимірюємо швидкість</h2>
+    <p class="text-gray-600 mb-6">Запусти іграшкову машинку на відстань 1 м та виміряй час. Повтори дослід тричі.</p>
+
+    <div class="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-2xl p-6 mb-6">
+      <h3 class="font-bold text-lg mb-4">📋 Протокол експерименту</h3>
+      <div class="mb-4">
+        <label class="text-sm font-semibold">Довжина шляху, м:</label>
+        <input type="number" id="expDistance" value="1" step="0.1" class="ml-2 border rounded px-3 py-1 w-24">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full bg-white rounded-xl overflow-hidden">
+          <thead class="bg-teal-500 text-white">
+            <tr>
+              <th class="p-3">Дослід</th>
+              <th class="p-3">Час, с</th>
+              <th class="p-3">Швидкість, м/с</th>
+            </tr>
+          </thead>
+          <tbody id="expTable">
+            <tr class="border-b"><td class="p-3 text-center">№ 1</td><td class="p-3"><input type="number" step="0.01" class="exp-time border rounded px-2 py-1 w-24" data-idx="0"></td><td class="exp-speed p-3 text-center font-semibold">—</td></tr>
+            <tr class="border-b"><td class="p-3 text-center">№ 2</td><td class="p-3"><input type="number" step="0.01" class="exp-time border rounded px-2 py-1 w-24" data-idx="1"></td><td class="exp-speed p-3 text-center font-semibold">—</td></tr>
+            <tr><td class="p-3 text-center">№ 3</td><td class="p-3"><input type="number" step="0.01" class="exp-time border rounded px-2 py-1 w-24" data-idx="2"></td><td class="exp-speed p-3 text-center font-semibold">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-4 bg-white rounded-xl p-4 flex items-center justify-between flex-wrap gap-2">
+        <span class="font-semibold">Середня швидкість:</span>
+        <span class="text-2xl font-bold text-teal-600" id="avgSpeed">— м/с</span>
+      </div>
+      <button onclick="resetExp()" class="mt-3 text-sm text-red-500 hover:underline">🗑️ Очистити результати</button>
+    </div>
+
+    <div class="bg-blue-50 rounded-2xl p-4">
+      <p class="text-sm"><b>💡 Висновок:</b> щоб експериментально визначити середню швидкість, потрібно виміряти пройдений шлях і час руху. Результати можуть відрізнятися через неточності вимірювання.</p>
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 9: ЗАДАЧІ ============ -->
+<section class="section" data-section="8">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold">ЕТАП 9 · ПРАКТИКУМ</span>
+      <span class="text-sm text-gray-500">~12 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">🧮 Розв'язування задач</h2>
+
+    <div class="bg-amber-50 rounded-2xl p-5 mb-6">
+      <h3 class="font-bold mb-2">📋 Алгоритм розв'язування</h3>
+      <ol class="text-sm space-y-1 list-decimal list-inside">
+        <li>Записати коротку умову (Дано)</li>
+        <li>Перевести одиниці в СІ</li>
+        <li>Визначити формулу</li>
+        <li>Підставити числові значення</li>
+        <li>Виконати обчислення</li>
+        <li>Записати відповідь</li>
+      </ol>
+    </div>
+
+    <div class="space-y-4" id="tasksList">
+      <!-- generated -->
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 10: ВИХІДНИЙ КВИТОК ============ -->
+<section class="section" data-section="9">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold">ЕТАП 10 · ДІАГНОСТИКА</span>
+      <span class="text-sm text-gray-500">~3 хв</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">🎫 Вихідний квиток</h2>
+    <p class="text-gray-600 mb-6">Перевір свої знання! 5 запитань — 5 хвилин.</p>
+
+    <div class="space-y-4" id="ticketQuestions">
+      <!-- generated -->
+    </div>
+
+    <div class="mt-6 flex gap-3 flex-wrap">
+      <button onclick="checkTicket()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">✅ Перевірити</button>
+      <button onclick="resetTicket()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">🔄 Пройти повторно</button>
+    </div>
+
+    <div id="ticketResult" class="mt-6 hidden">
+      <!-- result -->
+    </div>
+  </div>
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="nextSection()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">Далі →</button>
+  </div>
+</section>
+
+<!-- ============ SECTION 11: ДЗ + ЗВІТ ============ -->
+<section class="section" data-section="10">
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">ЕТАП 11 · ДЗ + ЗВІТ</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">📝 Домашнє завдання</h2>
+
+    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-6 mb-6">
+      <h3 class="font-bold text-lg mb-3">📖 Теорія</h3>
+      <p class="text-sm text-gray-700 mb-2">Опрацювати теми:</p>
+      <ul class="text-sm space-y-1 list-disc list-inside text-gray-700">
+        <li>«Фізичні величини та їх вимірювання»</li>
+        <li>«Механічний рух»</li>
+        <li>«Швидкість руху»</li>
+      </ul>
+      <p class="text-xs text-gray-500 mt-2">Підручник: Фізика. 7 клас, В. Бар'яхтар та ін., 2024 (НУШ)</p>
+    </div>
+
+    <h3 class="font-bold text-xl mb-4">🎯 Практичні завдання</h3>
+    <div class="space-y-3" id="hwTasks">
+      <!-- generated -->
+    </div>
+
+    <div class="mt-6 bg-purple-50 rounded-2xl p-6">
+      <h3 class="font-bold text-lg mb-2">🎨 Мініпроєкт «Фізика моєї кімнати»</h3>
+      <p class="text-sm text-gray-700 mb-3">Знайди п'ять фізичних явищ удома, опиши їх та поясни.</p>
+      <textarea id="projectText" class="w-full p-3 border rounded-xl text-sm" rows="6" placeholder="1. ...&#10;2. ...&#10;3. ...&#10;4. ...&#10;5. ..."></textarea>
+    </div>
+  </div>
+
+  <!-- ЗВІТ -->
+  <div class="glass rounded-3xl p-8 shadow-lg mb-6 border-2 border-indigo-200">
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">📊 Короткий звіт про навчання</h2>
+    <p class="text-gray-600 mb-6">Заповни звіт — він автоматично заповниться даними з уроку. Можеш скопіювати та надіслати вчителю.</p>
+
+    <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-6 mb-4">
+      <label class="block text-sm font-semibold mb-2">👤 Ім'я учениці:</label>
+      <input type="text" id="reportName" class="w-full p-3 border rounded-xl" placeholder="Введи своє ім'я">
+
+      <label class="block text-sm font-semibold mb-2 mt-4">📅 Дата заняття:</label>
+      <input type="date" id="reportDate" class="w-full p-3 border rounded-xl">
+
+      <label class="block text-sm font-semibold mb-2 mt-4">😊 Самочуття на уроці:</label>
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="setMood(this,'Чудово')" class="mood-btn px-4 py-2 bg-white rounded-xl border-2 border-transparent hover:border-indigo-400">🤩 Чудово</button>
+        <button onclick="setMood(this,'Добре')" class="mood-btn px-4 py-2 bg-white rounded-xl border-2 border-transparent hover:border-indigo-400">😊 Добре</button>
+        <button onclick="setMood(this,'Нормально')" class="mood-btn px-4 py-2 bg-white rounded-xl border-2 border-transparent hover:border-indigo-400">🙂 Нормально</button>
+        <button onclick="setMood(this,'Важко')" class="mood-btn px-4 py-2 bg-white rounded-xl border-2 border-transparent hover:border-indigo-400">😓 Було важко</button>
+      </div>
+
+      <label class="block text-sm font-semibold mb-2 mt-4">💪 Що вдалося найкраще:</label>
+      <textarea id="reportBest" class="w-full p-3 border rounded-xl text-sm" rows="2" placeholder="Наприклад: розв'язувати задачі на швидкість"></textarea>
+
+      <label class="block text-sm font-semibold mb-2 mt-4">🤔 Що треба повторити:</label>
+      <textarea id="reportHard" class="w-full p-3 border rounded-xl text-sm" rows="2" placeholder="Наприклад: перетворення одиниць"></textarea>
+
+      <label class="block text-sm font-semibold mb-2 mt-4">⭐ Оціни свій прогрес (1-10):</label>
+      <input type="range" id="reportScore" min="1" max="10" value="7" class="w-full">
+      <div class="text-center font-bold text-indigo-600" id="reportScoreLabel">7 / 10</div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border-2 border-dashed border-indigo-300 mb-4">
+      <h3 class="font-bold mb-3">📋 Автоматична статистика уроку</h3>
+      <div id="autoStats" class="text-sm space-y-1">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div class="flex gap-3 flex-wrap">
+      <button onclick="generateReport()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold shadow-lg">📄 Згенерувати звіт</button>
+      <button onclick="copyReport()" class="bg-emerald-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-600">📋 Скопіювати</button>
+    </div>
+
+    <div id="reportOutput" class="mt-4 hidden">
+      <div class="bg-gray-900 text-green-300 rounded-2xl p-5 font-mono text-xs whitespace-pre-wrap" id="reportText"></div>
+    </div>
+  </div>
+
+  <div class="flex justify-between">
+    <button onclick="prevSection()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-300">← Назад</button>
+    <button onclick="finishLesson()" class="gradient-bg-4 text-white px-6 py-3 rounded-xl font-semibold shadow-lg">🎉 Завершити урок</button>
+  </div>
+</section>
+
+</main>
+
+<footer class="text-center py-6 text-sm text-gray-500">
+  <p>🔬 Фізика — це цікаво! Успіхів у навчанні 💙💛</p>
+</footer>
+
+<script>
+// ============ STATE ============
+const state = {
+  current: 0,
+  total: 11,
+  completed: new Set(),
+  detective: {correct:0, answered:new Set()},
+  ruler: {correct:0, answered:new Set()},
+  units: {correct:0, answered:new Set()},
+  ticket: {answers:{}, checked:false},
+  hw: {},
+  mood: ''
+};
+
+// ============ NAVIGATION ============
+function goTo(i){
+  state.current = i;
+  document.querySelectorAll('.section').forEach((s,idx)=>{
+    s.classList.toggle('active', idx===i);
+  });
+  updateNav();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function nextSection(){ if(state.current < state.total-1) goTo(state.current+1); }
+function prevSection(){ if(state.current > 0) goTo(state.current-1); }
+
+function updateNav(){
+  document.querySelectorAll('[data-nav]').forEach((b,i)=>{
+    b.classList.remove('current','completed');
+    if(i === state.current) b.classList.add('current');
+    else if(state.completed.has(i)) b.classList.add('completed');
+  });
+  // auto-mark completed when leaving
+  state.completed.add(state.current);
+  updateProgress();
+}
+function updateProgress(){
+  const done = state.completed.size;
+  const pct = Math.round(done/state.total*100);
+  document.getElementById('progressText').textContent = `${done} / ${state.total}`;
+  document.getElementById('progressPercent').textContent = pct+'%';
+  document.getElementById('progressBar').style.width = pct+'%';
+  const c = 175.9;
+  document.getElementById('progressCircle').setAttribute('stroke-dashoffset', c - c*pct/100);
+}
+
+// ============ SECTION 3: DETECTIVE ============
+const detectiveData = [
+  {q:'Падає пелюстка квітки', a:'Механічне', opts:['Механічне','Теплове','Світлове','Звукове']},
+  {q:'Тане кубик льоду', a:'Теплове', opts:['Теплове','Механічне','Магнітне','Електричне']},
+  {q:'Дзижчить бджола', a:'Звукове', opts:['Звукове','Світлове','Теплове','Механічне']},
+  {q:'Утворюється веселка', a:'Світлове', opts:['Світлове','Звукове','Електричне','Теплове']},
+  {q:'Натерта лінійка притягує папірці', a:'Електричне', opts:['Електричне','Магнітне','Механічне','Світлове']},
+  {q:'Магніт притягує скріпку', a:'Магнітне', opts:['Магнітне','Електричне','Теплове','Механічне']}
+];
+function initDetective(){
+  const c = document.getElementById('detectiveGame');
+  c.innerHTML = detectiveData.map((d,i)=>`
+    <div class="bg-white rounded-xl p-4 shadow-sm">
+      <p class="font-medium mb-3">${i+1}. ${d.q}</p>
+      <div class="flex flex-wrap gap-2">
+        ${d.opts.map(o=>`<button onclick="answerDetective(${i},'${o}',this)" class="option-btn px-3 py-1.5 bg-gray-100 rounded-lg text-sm font-medium">${o}</button>`).join('')}
+      </div>
+      <div class="mt-2 text-sm hidden" id="det-${i}-fb"></div>
+    </div>
+  `).join('');
+}
+function answerDetective(i,ans,btn){
+  if(state.detective.answered.has(i)) return;
+  state.detective.answered.add(i);
+  const correct = detectiveData[i].a === ans;
+  if(correct){ state.detective.correct++; btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); 
+    [...btn.parentElement.children].forEach(b=>{ if(b.textContent===detectiveData[i].a) b.classList.add('correct'); });
+  }
+  const fb = document.getElementById(`det-${i}-fb`);
+  fb.classList.remove('hidden');
+  fb.innerHTML = correct ? '✅ Правильно!' : `❌ Правильна відповідь: <b>${detectiveData[i].a}</b>`;
+  document.getElementById('detectiveScore').textContent = state.detective.correct;
+  document.getElementById('detectiveBar').style.width = (state.detective.correct/6*100)+'%';
+}
+
+// ============ SECTION 4: RULER ============
+const rulerTasks = [
+  {a:0, b:1, n:10, answer:0.1, unit:'см', show:2.7, q:'Яка ціна поділки цієї лінійки?'},
+  {a:0, b:100, n:10, answer:10, unit:'мл', show:250, q:'Яка ціна поділки мензурки?'},
+  {a:10, b:50, n:20, answer:2, unit:'°C', show:36.6, q:'Яка ціна поділки термометра?'},
+  {a:0, b:10, n:5, answer:2, unit:'с', show:25, q:'Яка ціна поділки секундоміра?'}
+];
+function initRuler(){
+  const c = document.getElementById('rulerTrainer');
+  c.innerHTML = rulerTasks.map((t,i)=>`
+    <div class="bg-white rounded-2xl p-5 shadow-md">
+      <p class="font-semibold mb-3">Завдання ${i+1}. ${t.q}</p>
+      <div class="mb-3">
+        ${drawRuler(t)}
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="answerRuler(${i},0.1,this)" class="option-btn px-4 py-2 bg-gray-100 rounded-lg text-sm font-semibold">0,1 ${t.unit}</button>
+        <button onclick="answerRuler(${i},0.2,this)" class="option-btn px-4 py-2 bg-gray-100 rounded-lg text-sm font-semibold">0,2 ${t.unit}</button>
+        <button onclick="answerRuler(${i},1,this)" class="option-btn px-4 py-2 bg-gray-100 rounded-lg text-sm font-semibold">1 ${t.unit}</button>
+        <button onclick="answerRuler(${i},${t.answer},this)" class="option-btn px-4 py-2 bg-gray-100 rounded-lg text-sm font-semibold hidden correct-opt">${t.answer} ${t.unit}</button>
+      </div>
+      <div class="mt-3 text-sm hidden" id="ruler-${i}-fb"></div>
+    </div>
+  `).join('');
+  // Fix: replace hidden correct button with proper value
+  c.querySelectorAll('.correct-opt').forEach(b=>b.classList.remove('hidden'));
+}
+function drawRuler(t){
+  const ticks = t.n + 1;
+  let html = `<div class="bg-gradient-to-b from-yellow-100 to-yellow-200 rounded-lg p-3 relative" style="height:80px">`;
+  html += `<div class="absolute inset-x-3 bottom-3 flex items-end justify-between" style="height:50px">`;
+  for(let i=0;i<ticks;i++){
+    const isMajor = i%(t.n/((t.b-t.a)/ (t.n>5? (t.b-t.a)/Math.min(t.n,10) : 1)))===0 || i===0 || i===ticks-1;
+    // simpler: show label at 0 and last
+    const isLabeled = (i===0) || (i===ticks-1);
+    const val = t.a + (t.b-t.a)*i/t.n;
+    const h = (i%(ticks-1===0?1:(ticks-1)/Math.min(5,t.n-1))===0 || i===0 || i===ticks-1) ? 100 : 50;
+    html += `<div class="flex flex-col items-center" style="width:2px">
+      <div class="bg-gray-800" style="width:2px;height:${h}%"></div>
+      ${isLabeled?`<div class="text-xs font-bold mt-1">${val}</div>`:''}
+    </div>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+function answerRuler(i,val,btn){
+  if(state.ruler.answered.has(i)) return;
+  state.ruler.answered.add(i);
+  const t = rulerTasks[i];
+  const correct = Math.abs(val - t.answer) < 0.001;
+  if(correct){ state.ruler.correct++; btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); }
+  const fb = document.getElementById(`ruler-${i}-fb`);
+  fb.classList.remove('hidden');
+  fb.innerHTML = correct 
+    ? `✅ Правильно! Ціна поділки = ${t.answer} ${t.unit}. Показ на малюнку: ${t.show} ${t.unit}` 
+    : `❌ Неправильно. Правильна відповідь: ${t.answer} ${t.unit} (формула: (${t.b}−${t.a})/${t.n} = ${t.answer})`;
+  document.getElementById('rulerScore').textContent = state.ruler.correct;
+}
+
+// ============ SECTION 5: CHAINS ============
+const chainData = [
+  {row:['Довжина','[1]','Метр'], answer:'Лінійка'},
+  {row:['Маса','Ваги','[2]'], answer:'Кілограм'},
+  {row:['[3]','Секундомір','Секунда'], answer:'Час'},
+  {row:['Об\'єм','[4]','Метр кубічний'], answer:'Мензурка'},
+  {row:['Швидкість','Спідометр','[5]'], answer:'м/с'}
+];
+function initChains(){
+  const c = document.getElementById('chainTask1');
+  const pool = ['Лінійка','Кілограм','Час','Мензурка','м/с','Ампер','Термометр','Ньютон'];
+  // shuffle
+  const shuffled = [...pool].sort(()=>Math.random()-0.5);
+  c.innerHTML = chainData.map((r,i)=>`
+    <div class="bg-white rounded-xl p-3 shadow-sm flex items-center gap-2 flex-wrap">
+      ${r.row.map(cell=>{
+        if(cell.startsWith('[') && cell.endsWith(']')){
+          return `<select id="chain-${i}" class="border-2 border-dashed border-orange-300 rounded-lg px-3 py-2 bg-orange-50 font-semibold">
+            <option value="">?</option>
+            ${shuffled.map(o=>`<option value="${o}">${o}</option>`).join('')}
+          </select>`;
+        }
+        return `<span class="px-3 py-2 bg-blue-100 text-blue-800 rounded-lg font-semibold">${cell}</span>`;
+      }).join('<span class="text-gray-400">→</span>')}
+    </div>
+  `).join('');
+}
+function checkChains(){
+  let correct = 0;
+  chainData.forEach((r,i)=>{
+    const sel = document.getElementById(`chain-${i}`);
+    if(sel.value === r.answer){ sel.classList.add('border-green-500'); sel.classList.remove('border-orange-300'); correct++; }
+    else { sel.classList.add('border-red-500'); sel.classList.remove('border-orange-300'); }
+  });
+  const res = document.getElementById('chainResult');
+  res.innerHTML = `<div class="p-3 rounded-lg ${correct===5?'bg-green-100 text-green-800':'bg-yellow-100 text-yellow-800'}">Результат: <b>${correct} / 5</b> ${correct===5?'🎉 Чудово!':'📚 Спробуй ще раз'}</div>`;
+}
+
+// Chain task 2: order
+const chain2Order = ['Проблемне запитання','Спостереження','Гіпотеза','Експеримент','Аналіз результатів','Висновок'];
+const chain2Pool = [...chain2Order].sort(()=>Math.random()-0.5);
+let chain2Selected = [];
+function initChain2(){
+  const pool = document.getElementById('chainTask2Pool');
+  pool.innerHTML = chain2Pool.map(c=>`<button onclick="pickChain2(this,'${c}')" class="chip px-3 py-2 bg-purple-100 text-purple-800 rounded-lg font-medium text-sm">${c}</button>`).join('');
+}
+function pickChain2(btn,val){
+  chain2Selected.push(val);
+  btn.classList.add('used');
+  const drop = document.getElementById('chainTask2Drop');
+  const span = document.createElement('span');
+  span.className = 'px-3 py-2 bg-purple-500 text-white rounded-lg font-medium text-sm';
+  span.textContent = `${chain2Selected.length}. ${val}`;
+  span.onclick = ()=>{
+    chain2Selected = chain2Selected.filter(v=>v!==val);
+    span.remove();
+    btn.classList.remove('used');
+  };
+  drop.appendChild(span);
+}
+function resetChain2(){
+  chain2Selected = [];
+  document.getElementById('chainTask2Drop').innerHTML = '';
+  document.getElementById('chainTask2Pool').querySelectorAll('.chip').forEach(c=>c.classList.remove('used'));
+  document.getElementById('chain2Result').innerHTML = '';
+}
+function checkChain2(){
+  const correct = chain2Selected.every((v,i)=>v===chain2Order[i]) && chain2Selected.length===chain2Order.length;
+  const res = document.getElementById('chain2Result');
+  if(correct) res.innerHTML = `<div class="p-3 bg-green-100 text-green-800 rounded-lg">✅ Ідеально! Правильна послідовність наукового дослідження.</div>`;
+  else res.innerHTML = `<div class="p-3 bg-red-100 text-red-800 rounded-lg">❌ Не зовсім правильно. Правильна послідовність: ${chain2Order.join(' → ')}</div>`;
+}
+
+// ============ SECTION 6: UNITS ============
+const unitsData = [
+  {q:'5 км = ... м', a:5000, unit:'м'},
+  {q:'25 см = ... м', a:0.25, unit:'м'},
+  {q:'300 мм = ... м', a:0.3, unit:'м'},
+  {q:'3 хв = ... с', a:180, unit:'с'},
+  {q:'2 год = ... с', a:7200, unit:'с'},
+  {q:'15 хв = ... год', a:0.25, unit:'год'},
+  {q:'500 мл = ... л', a:0.5, unit:'л'}
+];
+function initUnits(){
+  const c = document.getElementById('unitsTrainer');
+  c.innerHTML = unitsData.map((u,i)=>`
+    <div class="bg-white rounded-xl p-4 shadow-sm flex items-center gap-3 flex-wrap">
+      <span class="font-semibold flex-1">${u.q}</span>
+      <input type="number" step="any" id="unit-${i}" class="border-2 rounded-lg px-3 py-2 w-28" placeholder="відповідь">
+      <span class="text-sm text-gray-500">${u.unit}</span>
+      <button onclick="checkUnit(${i})" class="bg-cyan-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-cyan-600">✓</button>
+      <span id="unit-${i}-fb" class="text-sm"></span>
+    </div>
+  `).join('');
+}
+function checkUnit(i){
+  if(state.units.answered.has(i)) return;
+  const input = document.getElementById(`unit-${i}`);
+  const val = parseFloat(input.value);
+  const fb = document.getElementById(`unit-${i}-fb`);
+  if(isNaN(val)){ fb.innerHTML = '⚠️ Введи число'; fb.className='text-sm text-orange-500'; return; }
+  state.units.answered.add(i);
+  const correct = Math.abs(val - unitsData[i].a) < 0.001;
+  if(correct){
+    state.units.correct++;
+    input.classList.add('border-green-500');
+    fb.innerHTML = '✅';
+    fb.className = 'text-sm text-green-600 font-bold';
+  } else {
+    input.classList.add('border-red-500');
+    fb.innerHTML = `❌ (${unitsData[i].a})`;
+    fb.className = 'text-sm text-red-600 font-bold';
+  }
+  document.getElementById('unitsScore').textContent = state.units.correct;
+}
+
+// ============ SECTION 8: EXPERIMENT ============
+document.addEventListener('input', e=>{
+  if(e.target.classList.contains('exp-time')){
+    const idx = parseInt(e.target.dataset.idx);
+    const d = parseFloat(document.getElementById('expDistance').value) || 1;
+    const t = parseFloat(e.target.value);
+    const speeds = document.querySelectorAll('.exp-speed');
+    if(!isNaN(t) && t>0){
+      const v = d/t;
+      speeds[idx].textContent = v.toFixed(3);
+    } else speeds[idx].textContent = '—';
+    updateAvgSpeed();
+  }
+});
+document.getElementById('expDistance').addEventListener('input', ()=>{
+  document.querySelectorAll('.exp-time').forEach(inp=>inp.dispatchEvent(new Event('input')));
+});
+function updateAvgSpeed(){
+  const d = parseFloat(document.getElementById('expDistance').value) || 1;
+  const times = [...document.querySelectorAll('.exp-time')].map(i=>parseFloat(i.value)).filter(v=>!isNaN(v)&&v>0);
+  if(times.length===0){ document.getElementById('avgSpeed').textContent = '— м/с'; return; }
+  const totalTime = times.reduce((a,b)=>a+b,0);
+  const totalDist = d * times.length;
+  const avg = totalDist / totalTime;
+  document.getElementById('avgSpeed').textContent = avg.toFixed(3)+' м/с';
+}
+function resetExp(){
+  document.querySelectorAll('.exp-time').forEach(i=>i.value='');
+  document.querySelectorAll('.exp-speed').forEach(s=>s.textContent='—');
+  document.getElementById('avgSpeed').textContent = '— м/с';
+}
+
+// ============ SECTION 9: TASKS ============
+const tasks = [
+  {
+    n:1, title:'Швидкість бджоли 🐝',
+    text:'Бджола пролетіла 120 м за 20 с. Визначте швидкість її руху.',
+    given:'l = 120 м\nt = 20 с',
+    solution:'v = l/t = 120/20 = 6 м/с',
+    answer:6, unit:'м/с',
+    giveInput:true, inputLabel:'v ='
+  },
+  {
+    n:2, title:'Рух равлика 🐌',
+    text:'Равлик рухається зі швидкістю 2 мм/с. Яку відстань він подолає за 3 хвилини?',
+    given:'v = 2 мм/с = 0,002 м/с\nt = 3 хв = 180 с',
+    solution:'l = v·t = 0,002·180 = 0,36 м',
+    answer:0.36, unit:'м',
+    giveInput:true, inputLabel:'l ='
+  },
+  {
+    n:3, title:'Велосипедист 🚴',
+    text:'Велосипедист рухається зі швидкістю 18 км/год. За який час він подолає 1500 м?',
+    given:'v = 18 км/год = 5 м/с\nl = 1500 м',
+    solution:'t = l/v = 1500/5 = 300 с = 5 хв',
+    answer:300, unit:'с',
+    giveInput:true, inputLabel:'t ='
+  },
+  {
+    n:4, title:'Хто швидший? 🐬🐎',
+    text:'Дельфін: 36 км/год. Кінь: 15 м/с. Хто швидший і у скільки разів?',
+    given:'v_д = 36 км/год = 10 м/с\nv_к = 15 м/с',
+    solution:'15/10 = 1,5 раза. Кінь швидший.',
+    answer:1.5, unit:'рази',
+    giveInput:true, inputLabel:'У скільки разів кінь швидший:'
+  },
+  {
+    n:5, title:'Біологічна фізика 🌱 (підвищений рівень)',
+    text:'Рослина за 5 діб виросла на 15 мм. Визначте середню швидкість росту в мм/добу та мм/год.',
+    given:'l = 15 мм\nt = 5 діб = 120 год',
+    solution:'v_добу = 15/5 = 3 мм/добу\nv_год = 15/120 = 0,125 мм/год',
+    answer:3, unit:'мм/добу',
+    giveInput:true, inputLabel:'Швидкість (мм/добу):'
+  },
+  {
+    n:6, title:'Середня швидкість 🚶‍♀️',
+    text:'Учениця пройшла 300 м за 5 хв, а потім 600 м за 10 хв. Яка середня швидкість?',
+    given:'l₁=300 м, t₁=5 хв=300 с\nl₂=600 м, t₂=10 хв=600 с',
+    solution:'v_сер = (300+600)/(300+600) = 900/900 = 1 м/с',
+    answer:1, unit:'м/с',
+    giveInput:true, inputLabel:'v_сер ='
+  }
+];
+function initTasks(){
+  const c = document.getElementById('tasksList');
+  c.innerHTML = tasks.map(t=>`
+    <details class="task-card bg-white rounded-2xl shadow-md overflow-hidden">
+      <summary class="p-5 flex items-center justify-between cursor-pointer hover:bg-gray-50">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-full gradient-bg text-white font-bold flex items-center justify-center">${t.n}</span>
+          <div>
+            <h4 class="font-bold">${t.title}</h4>
+            <p class="text-sm text-gray-600">${t.text}</p>
+          </div>
+        </div>
+        <span class="text-gray-400 text-xl">▶</span>
+      </summary>
+      <div class="p-5 pt-0 border-t">
+        <div class="grid md:grid-cols-2 gap-4 mb-4">
+          <div class="bg-blue-50 rounded-xl p-4">
+            <p class="text-xs font-bold text-blue-700 mb-2">📋 ДАНО</p>
+            <pre class="text-sm font-mono whitespace-pre-wrap">${t.given}</pre>
+          </div>
+          <div class="bg-green-50 rounded-xl p-4">
+            <p class="text-xs font-bold text-green-700 mb-2">✅ РОЗВ'ЯЗАННЯ</p>
+            <pre class="text-sm font-mono whitespace-pre-wrap">${t.solution}</pre>
+          </div>
+        </div>
+        ${t.giveInput?`
+        <div class="bg-yellow-50 rounded-xl p-4 flex items-center gap-3 flex-wrap">
+          <label class="font-semibold text-sm">${t.inputLabel}</label>
+          <input type="number" step="any" id="task-${t.n}" class="border-2 rounded-lg px-3 py-2 w-32" placeholder="число">
+          <span class="text-sm text-gray-500">${t.unit}</span>
+          <button onclick="checkTask(${t.n})" class="bg-amber-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-amber-600">Перевірити</button>
+          <span id="task-${t.n}-fb" class="text-sm font-semibold"></span>
+        </div>`:''}
+      </div>
+    </details>
+  `).join('');
+}
+function checkTask(n){
+  const t = tasks.find(x=>x.n===n);
+  const input = document.getElementById(`task-${n}`);
+  const fb = document.getElementById(`task-${n}-fb`);
+  const val = parseFloat(input.value);
+  if(isNaN(val)){ fb.textContent='⚠️ Введи число'; fb.className='text-sm text-orange-500 font-semibold'; return; }
+  const ok = Math.abs(val - t.answer) < 0.01;
+  if(ok){ fb.textContent='✅ Правильно!'; fb.className='text-sm text-green-600 font-semibold'; input.classList.add('border-green-500'); }
+  else { fb.textContent=`❌ Правильно: ${t.answer} ${t.unit}`; fb.className='text-sm text-red-600 font-semibold'; input.classList.add('border-red-500'); }
+}
+
+// ============ SECTION 10: TICKET ============
+const ticketData = [
+  {q:'Що є фізичним тілом?', opts:['Вода','Склянка','Кипіння','Маса'], a:1},
+  {q:'Між позначками 10 і 30 мл є 10 проміжків. Яка ціна поділки?', opts:['1 мл','2 мл','3 мл','10 мл'], a:1},
+  {q:'72 км/год дорівнює…', opts:['10 м/с','20 м/с','25 м/с','72 м/с'], a:1},
+  {q:'За якою формулою визначають шлях?', opts:['l = v · t','l = v : t','l = t : v','l = v + t'], a:0},
+  {q:'Тіло подолало 50 м за 10 с. Яка його середня швидкість?', opts:['5 м/с','10 м/с','500 м/с','0,2 м/с'], a:0}
+];
+function initTicket(){
+  const c = document.getElementById('ticketQuestions');
+  c.innerHTML = ticketData.map((q,i)=>`
+    <div class="bg-white rounded-2xl p-5 shadow-md">
+      <p class="font-semibold mb-3">${i+1}. ${q.q}</p>
+      <div class="grid md:grid-cols-2 gap-2">
+        ${q.opts.map((o,j)=>`
+          <button onclick="pickTicket(${i},${j},this)" data-q="${i}" data-o="${j}" class="option-btn text-left px-4 py-2 bg-gray-100 rounded-lg font-medium text-sm">${String.fromCharCode(65+j)}. ${o}</button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+function pickTicket(q,o,btn){
+  if(state.ticket.checked) return;
+  document.querySelectorAll(`[data-q="${q}"]`).forEach(b=>b.classList.remove('bg-blue-500','text-white','ring-2','ring-blue-300'));
+  btn.classList.add('bg-blue-500','text-white','ring-2','ring-blue-300');
+  state.ticket.answers[q] = o;
+}
+function checkTicket(){
+  if(Object.keys(state.ticket.answers).length < 5){ alert('Відповідай на всі 5 питань!'); return; }
+  state.ticket.checked = true;
+  let score = 0;
+  ticketData.forEach((q,i)=>{
+    document.querySelectorAll(`[data-q="${i}"]`).forEach(b=>{
+      const o = parseInt(b.dataset.o);
+      b.disabled = true;
+      if(o === q.a) b.classList.add('correct');
+      if(state.ticket.answers[i] === o && o !== q.a) b.classList.add('wrong');
+    });
+    if(state.ticket.answers[i] === q.a) score++;
+  });
+  const res = document.getElementById('ticketResult');
+  res.classList.remove('hidden');
+  const pct = score/5*100;
+  let grade = '', emoji = '';
+  if(score===5){ grade='12 балів'; emoji='🏆'; }
+  else if(score===4){ grade='10 балів'; emoji='🎉'; }
+  else if(score===3){ grade='8 балів'; emoji='👍'; }
+  else if(score===2){ grade='6 балів'; emoji='📚'; }
+  else { grade='Потрібно повторити'; emoji='💪'; }
+  res.innerHTML = `
+    <div class="gradient-bg rounded-2xl p-6 text-white text-center">
+      <div class="text-6xl mb-2">${emoji}</div>
+      <div class="text-3xl font-bold mb-1">${score} / 5</div>
+      <div class="text-lg opacity-90">${grade}</div>
+    </div>
+  `;
+}
+function resetTicket(){
+  state.ticket = {answers:{}, checked:false};
+  document.getElementById('ticketResult').classList.add('hidden');
+  initTicket();
+}
+
+// ============ SECTION 11: HOMEWORK ============
+const hwData = [
+  {q:'Визначити ціну поділки трьох вимірювальних приладів, які є вдома.', type:'text'},
+  {q:'Перевести в м/с: 18 км/год, 54 км/год, 90 км/год.', type:'multi', answers:[5,15,25], unit:'м/с'},
+  {q:'Перевести в км/год: 2 м/с, 10 м/с, 25 м/с.', type:'multi', answers:[7.2,36,90], unit:'км/год'},
+  {q:'Пішохід подолав 600 м за 10 хв. Визначити його середню швидкість.', type:'single', answer:1, unit:'м/с'},
+  {q:'Автомобіль рухався зі швидкістю 72 км/год протягом 15 хв. Визначити шлях.', type:'single', answer:18000, unit:'м'}
+];
+function initHW(){
+  const c = document.getElementById('hwTasks');
+  c.innerHTML = hwData.map((h,i)=>{
+    let input = '';
+    if(h.type==='text') input = `<textarea id="hw-${i}" class="w-full p-3 border rounded-xl text-sm mt-2" rows="3" placeholder="Твоя відповідь..."></textarea>`;
+    else if(h.type==='multi') input = `<div class="flex gap-2 flex-wrap mt-2">${h.answers.map((_,j)=>`<input type="number" step="any" id="hw-${i}-${j}" class="border-2 rounded-lg px-3 py-2 w-28" placeholder="${j+1}">`).join('')}<span class="self-center text-sm text-gray-500">${h.unit}</span></div>`;
+    else if(h.type==='single') input = `<div class="flex gap-2 items-center flex-wrap mt-2"><input type="number" step="any" id="hw-${i}" class="border-2 rounded-lg px-3 py-2 w-32" placeholder="відповідь"><span class="text-sm text-gray-500">${h.unit}</span></div>`;
+    return `
+      <div class="bg-white rounded-2xl p-5 shadow-md">
+        <div class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-full gradient-bg-4 text-white font-bold flex items-center justify-center flex-shrink-0">${i+1}</span>
+          <div class="flex-1">
+            <p class="font-medium">${h.q}</p>
+            ${input}
+            <button onclick="checkHW(${i})" class="mt-3 bg-emerald-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-emerald-600 text-sm">✓ Перевірити</button>
+            <div id="hw-${i}-fb" class="mt-2 text-sm"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function checkHW(i){
+  const h = hwData[i];
+  const fb = document.getElementById(`hw-${i}-fb`);
+  if(h.type==='text'){
+    const v = document.getElementById(`hw-${i}`).value.trim();
+    if(v.length<5){ fb.innerHTML='⚠️ Дай розгорнуту відповідь'; fb.className='mt-2 text-sm text-orange-500'; return; }
+    fb.innerHTML='✅ Дякую! Відповідь збережена.'; fb.className='mt-2 text-sm text-green-600 font-semibold';
+    state.hw[i] = v;
+  } else if(h.type==='multi'){
+    const vals = h.answers.map((_,j)=>parseFloat(document.getElementById(`hw-${i}-${j}`).value));
+    const ok = vals.every((v,j)=>!isNaN(v) && Math.abs(v-h.answers[j])<0.01);
+    if(ok){ fb.innerHTML='✅ Все правильно!'; fb.className='mt-2 text-sm text-green-600 font-semibold'; state.hw[i]=vals; }
+    else { fb.innerHTML=`❌ Правильні відповіді: ${h.answers.join(', ')} ${h.unit}`; fb.className='mt-2 text-sm text-red-600 font-semibold'; }
+  } else {
+    const v = parseFloat(document.getElementById(`hw-${i}`).value);
+    if(isNaN(v)){ fb.innerHTML='⚠️ Введи число'; fb.className='mt-2 text-sm text-orange-500'; return; }
+    if(Math.abs(v-h.answer)<0.01){ fb.innerHTML='✅ Правильно!'; fb.className='mt-2 text-sm text-green-600 font-semibold'; state.hw[i]=v; }
+    else { fb.innerHTML=`❌ Правильно: ${h.answer} ${h.unit}`; fb.className='mt-2 text-sm text-red-600 font-semibold'; }
+  }
+}
+
+// ============ REPORT ============
+function setMood(btn,val){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('border-indigo-500','bg-indigo-50'));
+  btn.classList.add('border-indigo-500','bg-indigo-50');
+  state.mood = val;
+}
+document.addEventListener('input', e=>{
+  if(e.target.id==='reportScore'){
+    document.getElementById('reportScoreLabel').textContent = e.target.value+' / 10';
+  }
+});
+function updateAutoStats(){
+  const stats = document.getElementById('autoStats');
+  const hwDone = Object.keys(state.hw).length;
+  stats.innerHTML = `
+    <div class="flex justify-between"><span>🔍 Фізичний детектив:</span><b>${state.detective.correct}/6</b></div>
+    <div class="flex justify-between"><span>📏 Ціна поділки:</span><b>${state.ruler.correct}/4</b></div>
+    <div class="flex justify-between"><span>🔢 Перетворення одиниць:</span><b>${state.units.correct}/7</b></div>
+    <div class="flex justify-between"><span>🎫 Вихідний квиток:</span><b>${Object.values(state.ticket.answers).filter((a,i)=>a===ticketData[i].a).length}/5</b></div>
+    <div class="flex justify-between"><span>📝 Виконано ДЗ:</span><b>${hwDone}/${hwData.length}</b></div>
+    <div class="flex justify-between"><span>📚 Пройдено розділів:</span><b>${state.completed.size}/${state.total}</b></div>
+  `;
+}
+function generateReport(){
+  updateAutoStats();
+  const name = document.getElementById('reportName').value || 'Учениця 7 класу';
+  const date = document.getElementById('reportDate').value || new Date().toISOString().split('T')[0];
+  const best = document.getElementById('reportBest').value || '—';
+  const hard = document.getElementById('reportHard').value || '—';
+  const score = document.getElementById('reportScore').value;
+  const project = document.getElementById('projectText').value || '—';
+  const ticketScore = Object.values(state.ticket.answers).filter((a,i)=>a===ticketData[i].a).length;
+  const totalCorrect = state.detective.correct + state.ruler.correct + state.units.correct + ticketScore;
+  const totalPossible = 6+4+7+5;
+
+  const report = `═══════════════════════════════════════
+  ЗВІТ ПРО ЗАНЯТТЯ З ФІЗИКИ
+═══════════════════════════════════════
+
+👤 Учениця: ${name}
+📅 Дата: ${date}
+📚 Тема: Фізичні величини, вимірювання та механічний рух
+⏱️ Тривалість: 60 хв
+
+───────────────────────────────────────
+📊 РЕЗУЛЬТАТИ ПЕРЕВІРКИ ЗНАНЬ
+───────────────────────────────────────
+• Фізичний детектив: ${state.detective.correct}/6
+• Ціна поділки (тренажер): ${state.ruler.correct}/4
+• Перетворення одиниць: ${state.units.correct}/7
+• Вихідний квиток: ${ticketScore}/5
+───────────────────────────────────────
+✅ Загальний результат: ${totalCorrect}/${totalPossible} (${Math.round(totalCorrect/totalPossible*100)}%)
+
+───────────────────────────────────────
+📝 ДОМАШНЄ ЗАВДАННЯ
+───────────────────────────────────────
+Виконано завдань: ${Object.keys(state.hw).length}/${hwData.length}
+Мініпроєкт "Фізика моєї кімнати": ${project.length>0?'✓ подано':'— не подано'}
+
+───────────────────────────────────────
+💭 РЕФЛЕКСІЯ УЧЕНИЦІ
+───────────────────────────────────────
+• Самочуття: ${state.mood || '—'}
+• Що вдалося: ${best}
+• Що повторити: ${hard}
+• Самооцінка: ${score}/10
+
+───────────────────────────────────────
+👩‍🏫 ВИСНОВОК РЕПЕТИТОРА
+───────────────────────────────────────
+${totalCorrect/totalPossible>=0.8?'🌟 Чудовий результат! Учениця добре засвоїла матеріал.':totalCorrect/totalPossible>=0.6?'👍 Хороший результат. Є над чим попрацювати.':'📚 Потрібно додатково опрацювати теми.'}
+
+═══════════════════════════════════════`;
+  document.getElementById('reportText').textContent = report;
+  document.getElementById('reportOutput').classList.remove('hidden');
+}
+function copyReport(){
+  const text = document.getElementById('reportText').textContent;
+  if(!text){ alert('Спочатку згенеруй звіт!'); return; }
+  navigator.clipboard.writeText(text).then(()=>{
+    alert('✅ Звіт скопійовано! Тепер можеш надіслати його вчителю.');
+  });
+}
+function finishLesson(){
+  if(confirm('🎉 Завершити урок? Переконайся, що заповнив звіт!')){
+    alert('💙 Дякую за урок! Фізика — це цікаво! До зустрічі!');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+// ============ INIT ============
+document.getElementById('reportDate').valueAsDate = new Date();
+initDetective();
+initRuler();
+initChains();
+initChain2();
+initUnits();
+initTasks();
+initTicket();
+initHW();
+updateNav();
+</script>
+</body>
+</html>
